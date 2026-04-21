@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>¿Cuál es tu track? · Nubank AI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23820AD1'/><text y='.9em' font-size='72' x='10'>🚀</text></svg>"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg:          #FFFFFF;
+  --bg2:         #F8F5FF;
+  --purple:      #820AD1;
+  --purple2:     #9333EA;
+  --purple-pale: #F3E8FF;
+  --purple-mid:  #C084FC;
+  --text:        #111827;
+  --gray:        #6B7280;
+  --gray2:       #D1D5DB;
+  --card-bg:     #FFFFFF;
+  --card-border: rgba(130,10,209,.14);
+  --card-shadow: 0 1px 4px rgba(0,0,0,.06), 0 0 0 1.5px rgba(130,10,209,.1);
+  --t1-color:    #059669;
+  --t2-color:    #2563EB;
+  --t3-color:    #9333EA;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 35% at 10% 5%,  rgba(130,10,209,.07) 0%, transparent 70%),
+    radial-gradient(ellipse 45% 30% at 90% 90%, rgba(147,51,234,.06) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 25% at 50% 50%, rgba(192,132,252,.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.screen.slide-in-right { animation: slideInRight .35s cubic-bezier(.25,.46,.45,.94) both; }
+.screen.slide-in-left  { animation: slideInLeft  .35s cubic-bezier(.25,.46,.45,.94) both; }
+.screen.fade-in        { animation: fadeIn .5s ease both; }
+
+@keyframes slideInRight { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes slideInLeft  { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:translateX(0); } }
+@keyframes fadeIn       { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── MOTION LIBRARY ── */
+@keyframes iconPop {
+  0%   { transform: scale(1)    rotate(0deg); }
+  30%  { transform: scale(1.45) rotate(-10deg); }
+  60%  { transform: scale(0.88) rotate(5deg); }
+  80%  { transform: scale(1.12) rotate(-2deg); }
+  100% { transform: scale(1)    rotate(0deg); }
+}
+@keyframes checkSpring {
+  0%   { transform: scale(0) rotate(-20deg); opacity:0; }
+  60%  { transform: scale(1.25) rotate(5deg); opacity:1; }
+  80%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+@keyframes optionSelect {
+  0%   { box-shadow: 0 0 0 0 rgba(130,10,209,0); }
+  40%  { box-shadow: 0 0 0 6px rgba(130,10,209,.18); }
+  100% { box-shadow: 0 0 0 2px rgba(130,10,209,.15); }
+}
+@keyframes thermoPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.5); box-shadow: 0 0 0 10px rgba(130,10,209,.15); }
+  70%  { transform: scale(1.15); }
+  100% { transform: scale(1.25); box-shadow: 0 0 18px rgba(130,10,209,.35); }
+}
+@keyframes resultCardIn {
+  from { opacity:0; transform: translateY(22px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes prepWiggle {
+  0%,100% { transform: rotate(0deg)   scale(1); }
+  20%     { transform: rotate(-1.5deg) scale(1.01); }
+  40%     { transform: rotate(1.5deg)  scale(1.02); }
+  60%     { transform: rotate(-1deg)   scale(1.01); }
+  80%     { transform: rotate(0.5deg)  scale(1); }
+}
+@keyframes floatBadge {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-5px); }
+}
+@keyframes ringGlow {
+  0%,100% { filter: drop-shadow(0 0 0px transparent); }
+  50%     { filter: drop-shadow(0 0 8px rgba(130,10,209,.4)); }
+}
+@keyframes trackCardShine {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ── WELCOME ── */
+#welcome { text-align: center; padding: 48px 24px; }
+.welcome-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--purple-pale);
+  border: 1px solid rgba(130,10,209,.25);
+  color: var(--purple2); font-size: 12px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 7px 16px; border-radius: 100px; margin-bottom: 28px;
+  animation: floatBadge 3s ease-in-out infinite;
+}
+.welcome-title {
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 900; line-height: 1.08;
+  letter-spacing: -2px; margin-bottom: 16px;
+  color: var(--text);
+}
+.welcome-title .gradient {
+  background: linear-gradient(90deg, var(--purple), var(--purple2), var(--purple-mid));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.welcome-sub {
+  font-size: 17px; color: var(--gray); max-width: 520px;
+  margin: 0 auto 40px; line-height: 1.65;
+}
+.tracks-preview {
+  display: flex; gap: 12px; margin-bottom: 44px;
+  justify-content: center; flex-wrap: wrap;
+}
+.track-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 18px; border-radius: 12px;
+  font-size: 13px; font-weight: 700; cursor: default;
+}
+.track-chip.t1 { background: #ECFDF5; border: 1.5px solid #6EE7B7; color: #065F46; }
+.track-chip.t2 { background: #EFF6FF; border: 1.5px solid #93C5FD; color: #1E3A8A; }
+.track-chip.t3 { background: var(--purple-pale); border: 1.5px solid #D8B4FE; color: #6B21A8; }
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, var(--purple), var(--purple2));
+  color: #fff; font-family: 'Inter', sans-serif; font-size: 16px;
+  font-weight: 700; padding: 16px 40px; border-radius: 100px;
+  border: none; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(130,10,209,.35);
+  transition: transform .2s, box-shadow .2s;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(130,10,209,.45); }
+
+/* ── QUIZ WRAPPER ── */
+#quiz {
+  width: 100%; max-width: 680px;
+  margin: 0 auto; padding: 32px 24px 48px;
+}
+
+/* Progress */
+.progress-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 40px;
+}
+.back-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--bg2); border: 1.5px solid var(--gray2);
+  color: var(--gray); font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .18s; flex-shrink: 0;
+}
+.back-btn:hover { background: var(--purple-pale); border-color: rgba(130,10,209,.3); color: var(--purple); }
+.back-btn:disabled { opacity: .3; cursor: not-allowed; }
+.progress-wrap { flex: 1; }
+.progress-steps { display: flex; gap: 6px; margin-bottom: 8px; }
+.step-dot {
+  height: 4px; flex: 1; border-radius: 100px;
+  background: rgba(130,10,209,.12);
+  transition: background .4s ease;
+}
+.step-dot.done    { background: var(--purple); }
+.step-dot.current { background: var(--purple-mid); }
+.progress-label { font-size: 11.5px; color: var(--gray); font-weight: 500; }
+
+/* Question */
+.question-block { animation: fadeIn .3s ease both; }
+.question-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--purple2); margin-bottom: 10px;
+}
+.question-text {
+  font-size: clamp(20px, 4vw, 26px); font-weight: 800;
+  line-height: 1.25; margin-bottom: 8px; color: var(--text);
+}
+.question-hint {
+  font-size: 13.5px; color: var(--gray); margin-bottom: 28px;
+}
+.multi-hint {
+  font-size: 11.5px; color: var(--purple2);
+  font-weight: 600; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* ── STANDARD OPTIONS ── */
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px; border-radius: 14px;
+  background: var(--card-bg); border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer; transition: all .2s; user-select: none;
+}
+.option:hover { background: var(--purple-pale); border-color: rgba(130,10,209,.4); transform: translateX(4px); }
+.option.selected { background: var(--purple-pale); border-color: var(--purple); transform: translateX(4px); animation: optionSelect .4s ease both; }
+.option-icon {
+  width: 40px; height: 40px; min-width: 40px;
+  border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; font-size: 20px;
+  background: var(--bg2); transition: background .2s;
+}
+.option.selected .option-icon { background: rgba(130,10,209,.12); animation: iconPop .45s cubic-bezier(.34,1.56,.64,1) both; }
+.option.selected .option-check { animation: checkSpring .35s cubic-bezier(.34,1.56,.64,1) .05s both; }
+.option-label { font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.option-sub   { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.option-check {
+  margin-left: auto; width: 22px; height: 22px; min-width: 22px;
+  border-radius: 6px; border: 2px solid var(--gray2);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .2s;
+}
+.option.selected .option-check { background: var(--purple); border-color: var(--purple); }
+.option.selected .option-check::after {
+  content: ''; width: 5px; height: 8px;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(45deg) translateY(-1px);
+}
+.options.single .option-check { border-radius: 50%; }
+.options.single .option.selected .option-check::after {
+  content: ''; width: 8px; height: 8px;
+  background: #fff; border-radius: 50%; border: none; transform: none;
+}
+
+/* ── BRANCHING SUB-OPTIONS ── */
+.sub-options-wrap {
+  max-height: 0; overflow: hidden;
+  transition: max-height .4s cubic-bezier(.4,0,.2,1), opacity .3s ease;
+  opacity: 0;
+}
+.sub-options-wrap.open { max-height: 500px; opacity: 1; }
+.sub-options {
+  margin-top: 10px; margin-left: 16px;
+  padding: 16px; border-radius: 14px;
+  background: var(--bg2);
+  border: 1.5px dashed rgba(130,10,209,.3);
+}
+.sub-label {
+  font-size: 11.5px; font-weight: 700; color: var(--purple2);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+}
+.sub-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: 10px;
+  background: var(--card-bg); border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer; transition: all .18s; margin-bottom: 8px; user-select: none;
+}
+.sub-option:last-child { margin-bottom: 0; }
+.sub-option:hover { background: var(--purple-pale); border-color: rgba(130,10,209,.4); }
+.sub-option.selected { background: var(--purple-pale); border-color: var(--purple); animation: optionSelect .4s ease both; }
+.sub-option.selected .sub-option-icon { animation: iconPop .45s cubic-bezier(.34,1.56,.64,1) both; display: inline-block; }
+.sub-option-icon { font-size: 18px; width: 32px; text-align: center; flex-shrink: 0; }
+.sub-option-label { flex: 1; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.sub-option-sub { font-size: 11px; color: var(--gray); margin-top: 1px; }
+.sub-check {
+  width: 20px; height: 20px; border-radius: 5px;
+  border: 2px solid var(--gray2);
+  display: flex; align-items: center; justify-content: center;
+  transition: all .18s; flex-shrink: 0;
+}
+.sub-option.selected .sub-check { background: var(--purple); border-color: var(--purple); }
+.sub-option.selected .sub-check::after {
+  content: ''; width: 4px; height: 7px;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* ── THERMOMETER ── */
+.thermo-wrap { margin-top: 8px; }
+.thermo-scale {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 12px; position: relative;
+}
+.thermo-track {
+  position: absolute; top: 50%; left: 20px; right: 20px;
+  height: 4px; background: rgba(130,10,209,.12);
+  border-radius: 100px; transform: translateY(-50%); z-index: 0;
+}
+.thermo-fill {
+  height: 100%; border-radius: 100px;
+  background: linear-gradient(90deg, #059669, #2563EB, var(--purple2));
+  transition: width .4s cubic-bezier(.34,1.2,.64,1);
+}
+.thermo-dots {
+  display: flex; justify-content: space-between;
+  width: 100%; position: relative; z-index: 1;
+}
+.thermo-dot {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  border: 2px solid var(--gray2);
+  background: var(--bg2);
+  transition: all .25s cubic-bezier(.34,1.2,.64,1);
+  color: var(--gray);
+}
+.thermo-dot:hover { border-color: var(--purple); color: var(--purple); transform: scale(1.15); }
+.thermo-dot.active {
+  background: var(--purple); border-color: var(--purple);
+  color: #fff; transform: scale(1.25);
+  box-shadow: 0 0 18px rgba(130,10,209,.35);
+  animation: thermoPop .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+.thermo-dot.passed {
+  background: var(--purple-pale); border-color: var(--purple); color: var(--purple);
+}
+.thermo-desc-wrap {
+  min-height: 56px;
+  background: var(--purple-pale);
+  border: 1px solid rgba(130,10,209,.2);
+  border-radius: 12px; padding: 14px 18px;
+  transition: all .25s;
+}
+.thermo-desc-title { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+.thermo-desc-sub { font-size: 12.5px; color: var(--gray); }
+.thermo-hint {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--gray2);
+  margin-top: 8px; padding: 0 4px;
+}
+
+/* ── ENVIRONMENT CARDS ── */
+.env-grid {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.env-card {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px 18px; border-radius: 14px;
+  background: var(--card-bg); border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer; transition: all .2s; user-select: none;
+}
+.env-card:hover { background: var(--purple-pale); border-color: rgba(130,10,209,.4); transform: translateX(3px); }
+.env-card.selected { background: var(--purple-pale); border-color: var(--purple); transform: translateX(3px); animation: optionSelect .4s ease both; }
+.env-card.selected .env-card-icon { animation: iconPop .45s cubic-bezier(.34,1.56,.64,1) both; display: inline-block; }
+.env-card-icon { font-size: 24px; margin-top: 2px; flex-shrink: 0; }
+.env-card-body { flex: 1; }
+.env-card-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+.env-card-sub { font-size: 12.5px; color: var(--gray); line-height: 1.5; }
+.env-card-check {
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+  border: 2px solid var(--gray2); margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .18s;
+}
+.env-card.selected .env-card-check { background: var(--purple); border-color: var(--purple); }
+.env-card.selected .env-card-check::after {
+  content: ''; width: 5px; height: 8px;
+  border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* Next button */
+.next-wrap { margin-top: 28px; display: flex; justify-content: flex-end; }
+.next-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, var(--purple), var(--purple2));
+  color: #fff; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 700;
+  padding: 13px 28px; border-radius: 100px; border: none; cursor: pointer;
+  transition: all .2s; opacity: .35; pointer-events: none;
+}
+.next-btn.enabled { opacity: 1; pointer-events: all; box-shadow: 0 4px 16px rgba(130,10,209,.35); }
+.next-btn.enabled:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 8px 24px rgba(130,10,209,.45); }
+.next-btn.pop { animation: checkSpring .4s cubic-bezier(.34,1.56,.64,1) both; }
+
+/* Motivational phrase */
+.next-phrase {
+  text-align: center; margin-top: 14px;
+  font-size: 12.5px; color: var(--gray); font-weight: 500;
+  min-height: 20px;
+  animation: fadeIn .4s ease both;
+}
+.next-phrase .phrase-emoji { font-size: 14px; }
+
+/* ── RESULTS ── */
+#results {
+  width: 100%; max-width: 680px;
+  margin: 0 auto; padding: 40px 24px 64px;
+  text-align: center;
+}
+.result-hero { margin-bottom: 28px; }
+.result-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--purple2); margin-bottom: 10px;
+}
+.result-track-name {
+  font-size: clamp(26px, 5vw, 36px); font-weight: 900;
+  letter-spacing: -1px; line-height: 1.1; margin-bottom: 8px;
+}
+.result-tagline { font-size: 15px; color: var(--gray); }
+
+/* Track card */
+.track-card {
+  border-radius: 20px; padding: 28px 24px;
+  margin-bottom: 20px; text-align: left;
+  position: relative; overflow: hidden; border: 1.5px solid;
+}
+.track-card.t1 { background: linear-gradient(135deg,rgba(5,150,105,.08),rgba(5,150,105,.03)); border-color: rgba(5,150,105,.35); }
+.track-card.t2 { background: linear-gradient(135deg,rgba(37,99,235,.08),rgba(37,99,235,.03)); border-color: rgba(37,99,235,.35); }
+.track-card.t3 { background: linear-gradient(135deg,rgba(147,51,234,.1),rgba(147,51,234,.03)); border-color: rgba(147,51,234,.4); }
+.track-card::after {
+  content: attr(data-emoji);
+  position: absolute; right: 20px; top: 12px;
+  font-size: 64px; opacity: .09; line-height: 1;
+}
+.track-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 100px;
+  margin-bottom: 10px;
+}
+.t1 .track-badge { background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; }
+.t2 .track-badge { background: #EFF6FF; color: #1E3A8A; border: 1px solid #93C5FD; }
+.t3 .track-badge { background: var(--purple-pale); color: #6B21A8; border: 1px solid #D8B4FE; }
+.track-name { font-size: 24px; font-weight: 900; margin-bottom: 6px; color: var(--text); }
+.track-desc { font-size: 14px; color: var(--gray); line-height: 1.6; margin-bottom: 14px; }
+.session-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border-radius: 100px;
+  background: rgba(255,255,255,.85); border: 1px solid var(--gray2);
+  font-size: 13px; color: var(--text);
+}
+.session-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.t1 .session-dot { background: var(--t1-color); }
+.t2 .session-dot { background: var(--t2-color); }
+.t3 .session-dot { background: var(--t3-color); }
+
+/* Register CTA */
+@keyframes registerPulse {
+  0%, 100% { box-shadow: 0 6px 24px rgba(130,10,209,.4), 0 0 0 0 rgba(130,10,209,0); }
+  50%       { box-shadow: 0 8px 32px rgba(130,10,209,.5), 0 0 0 8px rgba(130,10,209,.1); }
+}
+.register-btn {
+  display: flex; align-items: center; gap: 14px;
+  width: 100%; padding: 20px 24px; border-radius: 16px;
+  background: linear-gradient(135deg, #6B21A8, var(--purple), var(--purple2));
+  color: #fff; font-family: 'Inter', sans-serif;
+  text-decoration: none; margin-top: 10px;
+  animation: registerPulse 2s ease-in-out infinite;
+  transition: transform .2s, box-shadow .2s;
+  position: relative; overflow: hidden;
+}
+.register-btn::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.2) 50%, transparent 65%);
+  background-size: 250% 100%; background-position: -100% center;
+  animation: trackCardShine 2s ease-in-out infinite;
+}
+.register-btn:hover { transform: translateY(-3px); animation: none; box-shadow: 0 14px 40px rgba(130,10,209,.55); }
+.register-btn:hover .register-arrow { transform: translateX(5px); }
+.register-text { flex: 1; text-align: left; }
+.register-main { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.3px; }
+.register-sub  { display: block; font-size: 11.5px; opacity: .8; margin-top: 2px; font-weight: 500; }
+.register-arrow { font-size: 20px; transition: transform .25s cubic-bezier(.34,1.56,.64,1); flex-shrink: 0; }
+
+.prep-item-env {
+  background: #F0FDF4; border-color: rgba(5,150,105,.2);
+}
+
+/* Prep section — always visible */
+.prep-section {
+  margin-bottom: 20px;
+}
+.prep-section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--gray); margin-bottom: 10px;
+  padding-left: 4px;
+}
+
+/* Dual score row */
+.scores-row { display: flex; gap: 16px; margin-bottom: 20px; }
+.score-card {
+  flex: 1; background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 18px; padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+  text-align: left;
+}
+.ring-wrap { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg  { fill: none; stroke: rgba(130,10,209,.1); stroke-width: 7; }
+.ring-val { fill: none; stroke-width: 7; stroke-linecap: round;
+            stroke-dasharray: 188; stroke-dashoffset: 188;
+            transition: stroke-dashoffset 1.2s cubic-bezier(.34,1.2,.64,1); }
+.ring-label {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ring-pct  { font-size: 17px; font-weight: 900; }
+.ring-sub  { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--gray); }
+.score-info-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+.score-info-desc  { font-size: 12px; color: var(--gray); line-height: 1.5; }
+
+/* Breakdown */
+.breakdown-card {
+  background: var(--card-bg); border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 18px; padding: 22px; text-align: left; margin-bottom: 20px;
+}
+.breakdown-title {
+  font-size: 12px; font-weight: 700; margin-bottom: 14px;
+  color: var(--gray); text-transform: uppercase; letter-spacing: 1px;
+}
+.bk-row { margin-bottom: 12px; }
+.bk-label { font-size: 12px; color: var(--gray); margin-bottom: 5px; display: flex; justify-content: space-between; }
+.bk-bar-wrap { height: 6px; background: rgba(130,10,209,.1); border-radius: 100px; overflow: hidden; }
+.bk-bar { height: 100%; border-radius: 100px; transition: width 1s ease .3s; width: 0; }
+
+/* Prep items (inside reveal panel) */
+.prep-items { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.prep-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 16px; border-radius: 12px; text-align: left;
+  background: var(--card-bg); border: 1.5px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+.prep-item .pi-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+.prep-item .pi-text strong { color: var(--text); display: block; font-size: 13px; margin-bottom: 2px; }
+.prep-item .pi-text span  { color: var(--gray); font-size: 12px; line-height: 1.5; }
+
+/* Actions */
+.result-actions {
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  margin-top: 24px;
+}
+.action-btn-result {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 24px; border-radius: 100px;
+  font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.btn-secondary-result {
+  background: var(--bg2); color: var(--gray);
+  border: 1.5px solid var(--gray2);
+}
+.btn-secondary-result:hover { background: var(--purple-pale); border-color: rgba(130,10,209,.3); color: var(--purple); }
+.btn-copy-result {
+  background: transparent; color: var(--gray);
+  border: 1.5px solid var(--gray2); font-size: 12.5px;
+}
+.btn-copy-result:hover { background: var(--bg2); color: var(--text); }
+
+/* Confetti */
+.confetti-fixed { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+.c-piece { position: absolute; top: -20px; animation: cFall linear forwards; }
+@keyframes cFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
+/* Responsive */
+@media (max-width: 580px) {
+  .scores-row { flex-direction: column; }
+  .env-grid { grid-template-columns: 1fr; }
+  .tracks-preview { flex-direction: column; align-items: center; }
+  .welcome-title { font-size: 32px; }
+  .thermo-dot { width: 34px; height: 34px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="screen active fade-in" id="welcome">
+  <div class="welcome-badge">🤖 Nubank AI · México 2026</div>
+  <h1 class="welcome-title">¿Cuál es<br/><span class="gradient">tu track?</span></h1>
+  <p class="welcome-sub">5 preguntas para saber en qué nivel estás, tu adopción de AI y a qué sesión unirte.</p>
+  <div class="tracks-preview">
+    <div class="track-chip t1">🌱 Track 1 · Origins</div>
+    <div class="track-chip t2">⚡ Track 2 · Hero Mode</div>
+    <div class="track-chip t3">🤖 Track 3 · Skynet</div>
+  </div>
+  <button class="cta-btn" onclick="startQuiz()">Descubrir mi track <span style="font-size:18px">→</span></button>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quiz-screen">
+  <div id="quiz">
+    <div class="progress-header">
+      <button class="back-btn" id="backBtn" onclick="goBack()" disabled>←</button>
+      <div class="progress-wrap">
+        <div class="progress-steps" id="progressSteps"></div>
+        <div class="progress-label" id="progressLabel">Pregunta 1 de 5</div>
+      </div>
+    </div>
+    <div id="questionArea"></div>
+    <div class="next-wrap">
+      <button class="next-btn" id="nextBtn" onclick="goNext()">Siguiente →</button>
+    </div>
+    <div class="next-phrase" id="nextPhrase"></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="results-screen">
+  <div id="results"></div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-fixed" id="confetti"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// QUESTION DEFINITIONS
+// Types: 'branch' | 'thermo' | 'multi' | 'single' | 'env'
+// ══════════════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    id: 'q1',
+    tag: 'Instalación & Setup',
+    text: '¿Ya tienes el stack de AI instalado?',
+    hint: 'Cuéntanos si asististe a Vibe Coding o si instalaste las herramientas por tu cuenta.',
+    type: 'branch',
+    topOptions: [
+      {
+        id: 'vibecoding',
+        icon: '✅',
+        label: 'Sí — asistí a Vibe Coding y completé la instalación',
+        sub: 'Tengo Claude, Cursor, Glean y conectores funcionando',
+        score: 20,
+        hasSub: false
+      },
+      {
+        id: 'manual',
+        icon: '🛠️',
+        label: 'No asistí / no lo completé — instalé algunas cosas por mi cuenta',
+        sub: 'Dinos qué tienes instalado ↓',
+        score: 0,
+        hasSub: true
+      }
+    ],
+    subOptions: [
+      { id: 'claude',     icon: '🤖', label: 'Claude',               sub: 'App de escritorio o web instalada',        score: 5 },
+      { id: 'cursor',     icon: '⌨️', label: 'Cursor',               sub: 'Editor con AI integrado',                  score: 5 },
+      { id: 'glean',      icon: '🔍', label: 'Glean',                sub: 'Búsqueda interna de Nubank',               score: 3 },
+      { id: 'conectores', icon: '🔗', label: 'Conectores activados', sub: 'Slack, Jira, Drive, Confluence…',          score: 5 },
+      { id: 'nada',       icon: '🚫', label: 'Nada todavía',         sub: 'Aún no he instalado ninguna herramienta',  score: 0, exclusive: true },
+    ]
+  },
+  {
+    id: 'q2',
+    tag: 'Comprensión del Stack',
+    text: '¿Qué tan bien entiendes para qué sirve cada herramienta?',
+    hint: '¿Sabes cuándo usar Claude, Cursor y Glean? Selecciona tu nivel en la escala.',
+    type: 'thermo',
+    levels: [
+      { n: 1, label: 'Apenas las conozco',         sub: 'Es la primera vez que escucho de estas herramientas o acabo de instalarlas' },
+      { n: 2, label: 'Sé que existen',              sub: 'Sé cuáles son pero no las he usado o no sé bien para qué sirven' },
+      { n: 3, label: 'Las uso de vez en cuando',    sub: 'Las he probado un par de veces pero no las integré a mi día a día' },
+      { n: 4, label: 'Las uso regularmente',        sub: 'Forman parte de mi workflow y sé cuándo elegir cada una' },
+      { n: 5, label: 'Las domino en mi rol',        sub: 'Las combino con fluidez y encuentro formas nuevas de usarlas' },
+      { n: 6, label: 'Las enseño a otros',          sub: 'Guío a mi equipo, comparto tips y ayudo a resolver bloqueos' },
+    ],
+    scores: [0, 3, 6, 10, 13, 15]
+  },
+  {
+    id: 'q3',
+    tag: 'Soluciones Construidas',
+    text: '¿Qué has generado o construido con IA en tu trabajo?',
+    hint: 'Selecciona todo lo que hayas hecho, aunque sea una vez.',
+    type: 'multi',
+    options: [
+      { id:'a', icon:'📊', label:'Presentaciones o documentos',   sub:'Decks, reportes, memos con AI', score: 5 },
+      { id:'b', icon:'📈', label:'Dashboards o análisis',         sub:'Visualizaciones, insights, SQL generado', score: 5 },
+      { id:'c', icon:'🎬', label:'Videos o contenido visual',     sub:'Clips, thumbnails, edición', score: 5 },
+      { id:'d', icon:'💻', label:'Código o scripts',              sub:'Funciones, automatizaciones, notebooks', score: 5 },
+      { id:'e', icon:'✉️', label:'Comunicaciones o contenido',    sub:'Emails, posts, resúmenes, traducciones', score: 5 },
+      { id:'f', icon:'🚫', label:'Todavía no he construido nada', sub:'Uso AI para consultas pero sin entregables', score: 0, exclusive: true },
+    ]
+  },
+  {
+    id: 'q4',
+    tag: 'Agentes & Automatizaciones',
+    text: '¿Qué tan avanzado estás en automatizaciones y agentes?',
+    hint: 'Selecciona todo lo que aplique — puedes tener agentes en producción Y estar experimentando con más.',
+    type: 'multi',
+    options: [
+      {
+        id: 'a', icon: '🚀',
+        label: 'Agentes en producción',
+        sub: 'Corren de forma autónoma en mi trabajo real, sin intervención manual',
+        score: 10
+      },
+      {
+        id: 'b', icon: '⚡',
+        label: 'Automatizaciones activas',
+        sub: 'Flujos que se ejecutan con un clic o por trigger — en uso real',
+        score: 8
+      },
+      {
+        id: 'c', icon: '🔬',
+        label: 'Experimentando / prototipos',
+        sub: 'Tengo pruebas corriendo pero aún no están en producción',
+        score: 4
+      },
+      {
+        id: 'd', icon: '💡',
+        label: 'Lo hice una o dos veces',
+        sub: 'Probé algo puntual, pero no lo uso de forma continua',
+        score: 2
+      },
+      {
+        id: 'e', icon: '🌱',
+        label: 'Todavía no tengo nada',
+        sub: 'Es algo que me interesa explorar próximamente',
+        score: 0, exclusive: true
+      },
+    ]
+  },
+  {
+    id: 'q5',
+    tag: 'Preparación del Ambiente',
+    text: '¿Cuáles de estos hábitos ya aplicas en tu trabajo?',
+    hint: 'Marca todo lo que ya haces hoy — son las bases que hacen que AI funcione mejor.',
+    type: 'env',
+    options: [
+      {
+        id:'a', icon:'📄', score:1,
+        label:'Documentación',
+        sub:'Mi documentación de proyectos responde qué, por qué y quiénes · cada proyecto tiene su home page en Confluence con contexto, stakeholders y links clave'
+      },
+      {
+        id:'b', icon:'🗂️', score:1,
+        label:'Administración',
+        sub:'Sin versiones duplicadas · carátula con autor, fecha y actualizaciones · docs guardados en carpetas del equipo, no solo personales'
+      },
+      {
+        id:'c', icon:'✅', score:1,
+        label:'Decisiones',
+        sub:'Registro las decisiones importantes en documentos, no solo en hilos de Slack donde se pierden'
+      },
+      {
+        id:'d', icon:'📅', score:1,
+        label:'Reuniones',
+        sub:'Título con objetivo · agenda en la invitación · estructura clara en la llamada (contexto, actualizaciones, decisiones) · bitácora compartida en el canal correspondiente'
+      },
+    ]
+  }
+];
+
+const TRACKS = {
+  t1: {
+    id: 't1', code: 'Track 1', name: 'Origins', emoji: '🌱',
+    colorClass: 't1', color: '#059669',
+    tagline: 'De cero a funcionando en una sesión',
+    desc: 'En Origins vas a instalar y configurar tu AI Pack completo desde cero — Claude, Cursor, Glean y conectores — con las instrucciones de Vibe Coding y apoyo en vivo.',
+    session: 'Sesión Origins',
+    prep: [
+      { icon:'💻', title:'Trae tu laptop con acceso a internet',   detail:'En la sesión usaremos las instrucciones de Vibe Coding para instalar todo juntos — no necesitas hacer nada antes.' },
+      { icon:'📧', title:'Ten a mano tu email de Nubank',          detail:'Lo usarás para activar las herramientas durante la instalación.' },
+      { icon:'⏱️', title:'Reserva tiempo en tu agenda',   detail:'Bloquea tu calendario para trabajo profundo y enfocado — sin interrupciones.' },
+    ]
+  },
+  t2: {
+    id: 't2', code: 'Track 2', name: 'Hero Mode', emoji: '⚡',
+    colorClass: 't2', color: '#2563EB',
+    tagline: 'AI aplicada a tu trabajo real',
+    desc: 'Ya tienes el stack instalado. En Hero Mode aprendes a usarlo en tu rol: generás entregables reales, mejorás workflows específicos y encontrás dónde AI multiplica tu impacto.',
+    session: 'Sesión Hero Mode',
+    prep: [
+      { icon:'🎯', title:'Identifica un workflow que quieras mejorar',   detail:'Piensa en una tarea repetitiva de tu trabajo — la usaremos como caso de uso en vivo durante la sesión.' },
+      { icon:'📂', title:'Trae acceso a un proyecto real',               detail:'Un doc, dashboard, repo o proceso que ya exista y quieras optimizar con AI.' },
+      { icon:'💡', title:'¿Qué entregables produces hoy?',               detail:'Reportes, análisis, comunicaciones, código — piensa cuál de ellos podrías generar mucho más rápido con AI.' },
+      { icon:'✅', title:'Verifica que tus conectores estén activos',     detail:'En Claude: Slack, Jira y Drive. En Glean: fuentes de tu squad. En Cursor: extensiones y acceso al repo si aplica.' },
+    ]
+  },
+  t3: {
+    id: 't3', code: 'Track 3', name: 'Skynet', emoji: '🤖',
+    colorClass: 't3', color: '#9333EA',
+    tagline: 'Agentes y automatizaciones en producción',
+    desc: 'Ya construiste soluciones con AI. En Skynet diseñás y prototipás agentes reales con casos de México — desde la idea hasta algo que puedas dejar corriendo o compartir con tu equipo.',
+    session: 'Sesión Skynet',
+    prep: [
+      { icon:'🤖', title:'Define el agente o automatización que quieres construir', detail:'Cuanto más concreto llegues, más lejos llegarás en la sesión. ¿Qué proceso quieres que corra solo?' },
+      { icon:'📝', title:'Documenta tu proceso actual (before)',                   detail:'Describe los pasos que hoy haces manualmente — eso es lo que vamos a automatizar.' },
+      { icon:'🔌', title:'Ten acceso a los sistemas de tu área',                   detail:'Metabase, BigQuery, Jira, o cualquier fuente de datos que use tu workflow.' },
+      { icon:'🤝', title:'Prepara un caso para compartir o construir en vivo',     detail:'Skynet es más poderoso en pares — si puedes, coordina con alguien de tu squad para venir juntos.' },
+    ]
+  }
+};
+
+// ══ STATE ══
+let currentQ = 0;
+let answers  = {};
+let direction = 'forward';
+
+// ══ NAVIGATION ══
+function startQuiz() {
+  showScreen('quiz-screen', 'slide-in-right');
+  renderQuestion(0);
+}
+function goNext() {
+  if (currentQ < QUESTIONS.length - 1) {
+    direction = 'forward'; currentQ++;
+    renderQuestion(currentQ);
+  } else {
+    showResults();
+  }
+}
+function goBack() {
+  if (currentQ > 0) {
+    direction = 'back'; currentQ--;
+    renderQuestion(currentQ);
+  } else {
+    showScreen('welcome', 'slide-in-left');
+  }
+}
+function showScreen(id, anim) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active','slide-in-right','slide-in-left','fade-in');
+    s.style.display = '';
+  });
+  const el = document.getElementById(id);
+  el.classList.add('active', anim || 'fade-in');
+}
+
+// ══ RENDER ══
+function renderQuestion(idx) {
+  const q = QUESTIONS[idx];
+  document.getElementById('progressSteps').innerHTML =
+    QUESTIONS.map((_, i) => `<div class="step-dot ${i < idx ? 'done' : i === idx ? 'current' : ''}"></div>`).join('');
+  document.getElementById('progressLabel').textContent = `Pregunta ${idx + 1} de ${QUESTIONS.length}`;
+  document.getElementById('backBtn').disabled = false;
+
+  const area = document.getElementById('questionArea');
+  const anim = direction === 'forward' ? 'slide-in-right' : 'slide-in-left';
+  let inner = '';
+  if      (q.type === 'branch') inner = renderBranch(q);
+  else if (q.type === 'thermo') inner = renderThermo(q);
+  else if (q.type === 'multi')  inner = renderMulti(q);
+  else if (q.type === 'single') inner = renderSingle(q);
+  else if (q.type === 'env')    inner = renderEnv(q);
+
+  area.innerHTML = `
+    <div class="question-block ${anim}">
+      <div class="question-tag">${q.tag}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="question-hint">${q.hint}</div>
+      ${inner}
+    </div>`;
+  updateNextBtn(idx);
+}
+
+function renderBranch(q) {
+  const ans = answers[q.id] || { top: null, subs: [] };
+  const topSel = ans.top;
+  const subSel = ans.subs || [];
+  const topHTML = q.topOptions.map(o => `
+    <div class="option single ${topSel === o.id ? 'selected' : ''}"
+         onclick="selectBranchTop('${q.id}', '${o.id}')">
+      <div class="option-icon">${o.icon}</div>
+      <div style="flex:1">
+        <div class="option-label">${o.label}</div>
+        <div class="option-sub">${o.sub}</div>
+      </div>
+      <div class="option-check"></div>
+    </div>`).join('');
+  const subVisible = topSel === 'manual';
+  const subHTML = `
+    <div class="sub-options-wrap ${subVisible ? 'open' : ''}" id="subOptionsWrap">
+      <div class="sub-options">
+        <div class="sub-label">✦ Marca lo que tienes instalado</div>
+        ${q.subOptions.map(s => `
+          <div class="sub-option ${subSel.includes(s.id) ? 'selected' : ''}"
+               onclick="selectBranchSub('${q.id}', '${s.id}')">
+            <div class="sub-option-icon">${s.icon}</div>
+            <div style="flex:1">
+              <div class="sub-option-label">${s.label}</div>
+              <div class="sub-option-sub">${s.sub}</div>
+            </div>
+            <div class="sub-check"></div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  return `<div class="options single">${topHTML}</div>${subHTML}`;
+}
+
+function renderThermo(q) {
+  const sel = answers[q.id] || null;
+  const fillPct = sel ? ((sel - 1) / 5) * 100 : 0;
+  const desc = sel ? q.levels[sel - 1] : null;
+  const dots = q.levels.map(l => {
+    const cls = sel === l.n ? 'active' : (sel && l.n < sel) ? 'passed' : '';
+    return `<div class="thermo-dot ${cls}" onclick="selectThermo('${q.id}', ${l.n})">${l.n}</div>`;
+  }).join('');
+  const descBox = desc
+    ? `<div class="thermo-desc-title">${desc.label}</div><div class="thermo-desc-sub">${desc.sub}</div>`
+    : `<div class="thermo-desc-sub" style="color:var(--gray2)">Selecciona tu nivel en la escala de arriba</div>`;
+  return `
+    <div class="thermo-wrap">
+      <div class="thermo-scale">
+        <div class="thermo-track">
+          <div class="thermo-fill" style="width:${fillPct}%"></div>
+        </div>
+        <div class="thermo-dots">${dots}</div>
+      </div>
+      <div class="thermo-hint"><span>1 · Principiante</span><span>6 · Experto</span></div>
+      <div class="thermo-desc-wrap" style="margin-top:16px">${descBox}</div>
+    </div>`;
+}
+
+function renderMulti(q) {
+  const sel = answers[q.id] || [];
+  return `
+    <div class="multi-hint">✦ Puedes elegir varias opciones</div>
+    <div class="options multi">
+      ${q.options.map(o => `
+        <div class="option ${sel.includes(o.id) ? 'selected' : ''}"
+             onclick="selectMulti('${q.id}', '${o.id}', ${o.exclusive || false})">
+          <div class="option-icon">${o.icon}</div>
+          <div style="flex:1">
+            <div class="option-label">${o.label}</div>
+            ${o.sub ? `<div class="option-sub">${o.sub}</div>` : ''}
+          </div>
+          <div class="option-check"></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderSingle(q) {
+  const sel = answers[q.id] || [];
+  return `
+    <div class="options single">
+      ${q.options.map(o => `
+        <div class="option ${sel.includes(o.id) ? 'selected' : ''}"
+             onclick="selectSingle('${q.id}', '${o.id}')">
+          <div class="option-icon">${o.icon}</div>
+          <div style="flex:1">
+            <div class="option-label">${o.label}</div>
+            ${o.sub ? `<div class="option-sub">${o.sub}</div>` : ''}
+          </div>
+          <div class="option-check"></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderEnv(q) {
+  const sel = answers[q.id] || [];
+  return `
+    <div class="multi-hint">✦ Marca todo lo que ya aplicas hoy</div>
+    <div class="env-grid">
+      ${q.options.map(o => `
+        <div class="env-card ${sel.includes(o.id) ? 'selected' : ''}"
+             onclick="selectMulti('${q.id}', '${o.id}', false)">
+          <div class="env-card-icon">${o.icon}</div>
+          <div class="env-card-body">
+            <div class="env-card-title">${o.label}</div>
+            <div class="env-card-sub">${o.sub}</div>
+          </div>
+          <div class="env-card-check"></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ══ SELECTION HANDLERS ══
+function selectBranchTop(qid, oid) {
+  if (!answers[qid]) answers[qid] = { top: null, subs: [] };
+  answers[qid].top = oid;
+  if (oid !== 'manual') answers[qid].subs = [];
+  renderQuestion(QUESTIONS.findIndex(q => q.id === qid));
+}
+function selectBranchSub(qid, sid) {
+  if (!answers[qid]) answers[qid] = { top: 'manual', subs: [] };
+  const q = QUESTIONS.find(q => q.id === qid);
+  const excl = q.subOptions.filter(s => s.exclusive).map(s => s.id);
+  const isExcl = excl.includes(sid);
+  const subs = answers[qid].subs;
+  if (isExcl) {
+    answers[qid].subs = subs.includes(sid) ? [] : [sid];
+  } else {
+    const withoutExcl = subs.filter(x => !excl.includes(x));
+    answers[qid].subs = withoutExcl.includes(sid)
+      ? withoutExcl.filter(x => x !== sid)
+      : [...withoutExcl, sid];
+  }
+  q.subOptions.forEach(s => {
+    const el = document.querySelector(`.sub-option[onclick*="'${s.id}'"]`);
+    if (el) el.classList.toggle('selected', answers[qid].subs.includes(s.id));
+  });
+  updateNextBtn(QUESTIONS.findIndex(q => q.id === qid));
+}
+function selectThermo(qid, level) {
+  answers[qid] = level;
+  renderQuestion(QUESTIONS.findIndex(q => q.id === qid));
+}
+function selectSingle(qid, oid) {
+  answers[qid] = [oid];
+  renderQuestion(QUESTIONS.findIndex(q => q.id === qid));
+}
+function selectMulti(qid, oid, isExclusive) {
+  if (!answers[qid]) answers[qid] = [];
+  const sel = answers[qid];
+  const q = QUESTIONS.find(q => q.id === qid);
+  const excl = (q.options || []).filter(o => o.exclusive).map(o => o.id);
+  if (isExclusive) {
+    answers[qid] = sel.includes(oid) ? [] : [oid];
+  } else {
+    const withoutExcl = sel.filter(id => !excl.includes(id));
+    answers[qid] = withoutExcl.includes(oid)
+      ? withoutExcl.filter(id => id !== oid)
+      : [...withoutExcl, oid];
+  }
+  renderQuestion(QUESTIONS.findIndex(q => q.id === qid));
+}
+
+const PHRASES = [
+  { pending: 'Cuéntanos cómo arrancaste 🚀',           ready: '¡Vamos! Ya tienes la primera ✓' },
+  { pending: 'Mueve el termómetro a tu nivel',          ready: 'Llevas 2 de 5 — vas muy bien 🎯' },
+  { pending: 'Selecciona todo lo que hayas construido', ready: 'A mitad del camino ⚡' },
+  { pending: 'Selecciona todo lo que aplique',          ready: 'Ya casi estás listo — una más 💪' },
+  { pending: 'Marca lo que ya aplicas hoy',             ready: '¡Listo! Ya puedes ver tu resultado ✨' },
+];
+
+function updateNextBtn(idx) {
+  const q = QUESTIONS[idx];
+  const btn = document.getElementById('nextBtn');
+  const phraseEl = document.getElementById('nextPhrase');
+  let hasAnswer = false;
+  if      (q.type === 'branch') hasAnswer = !!(answers[q.id] || {}).top;
+  else if (q.type === 'thermo') hasAnswer = !!answers[q.id];
+  else if (q.type === 'env')    hasAnswer = true;
+  else                          hasAnswer = (answers[q.id] || []).length > 0;
+
+  const wasEnabled = btn.classList.contains('enabled');
+  btn.classList.toggle('enabled', hasAnswer);
+  btn.textContent = idx === QUESTIONS.length - 1 ? '✨ Ver mi resultado' : 'Siguiente →';
+
+  // Only pop-animate when first becoming enabled
+  if (hasAnswer && !wasEnabled) {
+    btn.classList.remove('pop');
+    requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.add('pop')));
+    setTimeout(() => btn.classList.remove('pop'), 500);
+  }
+
+  // Motivational phrase
+  if (phraseEl && PHRASES[idx]) {
+    phraseEl.innerHTML = hasAnswer
+      ? `<span class="phrase-emoji"></span> ${PHRASES[idx].ready}`
+      : PHRASES[idx].pending;
+  }
+}
+
+// ══ SCORING ══
+function calcScore() {
+  const breakdown = {};
+
+  // Q1 — Installation (branch)
+  const q1ans = answers['q1'] || { top: null, subs: [] };
+  let q1score = 0;
+  if (q1ans.top === 'vibecoding') {
+    q1score = 20;
+  } else {
+    QUESTIONS[0].subOptions.forEach(s => {
+      if ((q1ans.subs || []).includes(s.id)) q1score += s.score;
+    });
+  }
+  breakdown.q1 = { score: q1score, max: 20 };
+
+  // Q2 — Thermometer
+  const q2level = answers['q2'] || 0;
+  breakdown.q2 = { score: q2level > 0 ? QUESTIONS[1].scores[q2level - 1] : 0, max: 15 };
+
+  // Q3 — Solutions (multi)
+  const q3sel = answers['q3'] || [];
+  breakdown.q3 = {
+    score: QUESTIONS[2].options.filter(o => q3sel.includes(o.id)).reduce((s,o) => s + o.score, 0),
+    max: 25
+  };
+
+  // Q4 — Agents (multi, new scoring)
+  const q4sel = answers['q4'] || [];
+  const q4nonExclMax = QUESTIONS[3].options.filter(o => !o.exclusive).reduce((s,o) => s + o.score, 0);
+  breakdown.q4 = {
+    score: QUESTIONS[3].options.filter(o => q4sel.includes(o.id)).reduce((s,o) => s + o.score, 0),
+    max: q4nonExclMax
+  };
+
+  // Q5 — Environment (separate score)
+  const q5sel = answers['q5'] || [];
+  const q5 = QUESTIONS[4];
+  const q5max = q5.options.reduce((s, o) => s + o.score, 0);
+  const q5score = q5.options.filter(o => q5sel.includes(o.id)).reduce((s, o) => s + o.score, 0);
+  breakdown.q5 = { score: q5score, max: q5max };
+
+  // Adoption: Q1–Q4
+  const adoptTotal = breakdown.q1.score + breakdown.q2.score + breakdown.q3.score + breakdown.q4.score;
+  const adoptMax   = breakdown.q1.max   + breakdown.q2.max   + breakdown.q3.max   + breakdown.q4.max;
+  const adoptionPct = Math.round((adoptTotal / adoptMax) * 100);
+  const envPct      = Math.round((breakdown.q5.score / breakdown.q5.max) * 100);
+
+  // Track
+  let track;
+  const agentScore = breakdown.q4.score;
+  const solScore   = breakdown.q3.score;
+  const setupScore = breakdown.q1.score;
+  const understandScore = breakdown.q2.score;
+
+  if (agentScore >= 14 || (solScore >= 15 && setupScore >= 15)) track = 't3';
+  else if (setupScore >= 10 && (understandScore >= 9 || solScore >= 5)) track = 't2';
+  else track = 't1';
+
+  return { adoptionPct, envPct, track, breakdown };
+}
+
+// ══ RESULTS ══
+function showResults() {
+  showScreen('results-screen', 'fade-in');
+  const { adoptionPct, envPct, track, breakdown } = calcScore();
+  const T = TRACKS[track];
+
+  const adoptLabel =
+    adoptionPct >= 75 ? '¡AI Power User! 🔥' :
+    adoptionPct >= 50 ? 'En camino 🚀' :
+    adoptionPct >= 25 ? 'Arrancando ⚡' : 'Punto de partida 🌱';
+
+  const envLabel =
+    envPct >= 83 ? '¡Ambiente listo! ✨' :
+    envPct >= 50 ? 'Buen progreso 📈' :
+    envPct >= 33 ? 'Hay oportunidades 🔧' : 'Área de mejora 📋';
+
+  const bkItems = [
+    { label: 'Setup e instalación',         score: breakdown.q1.score, max: breakdown.q1.max },
+    { label: 'Comprensión del stack',       score: breakdown.q2.score, max: breakdown.q2.max },
+    { label: 'Soluciones construidas',      score: breakdown.q3.score, max: breakdown.q3.max },
+    { label: 'Agentes & automatizaciones',  score: breakdown.q4.score, max: breakdown.q4.max },
+  ];
+
+  const q5sel = answers['q5'] || [];
+  const missingEnv = QUESTIONS[4].options.filter(o => !q5sel.includes(o.id));
+
+  const envMsg = envPct >= 80 ? '¡Ambiente listo!' : envPct >= 50 ? 'Buen progreso' : 'Hay oportunidades de mejora';
+
+  const html = `
+    <!-- ── HERO RESULT ── -->
+    <div class="result-hero">
+      <div class="result-eyebrow">Tu resultado</div>
+      <div class="result-track-name" style="color:${T.color}">${T.emoji} ${T.code} — ${T.name}</div>
+      <div class="result-tagline">${T.tagline}</div>
+    </div>
+
+    <!-- ── TRACK CARD ── -->
+    <div class="track-card ${T.colorClass}" data-emoji="${T.emoji}">
+      <div class="track-badge">${T.emoji} ${T.code}</div>
+      <div class="track-name">${T.name}</div>
+      <p class="track-desc">${T.desc}</p>
+      <div class="session-pill">
+        <div class="session-dot"></div>
+        <span>Regístrate en la <strong>${T.session}</strong></span>
+      </div>
+    </div>
+
+    <!-- ── SCORES ── -->
+    <div class="scores-row">
+      <div class="score-card">
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="30"/>
+            <circle class="ring-val" cx="36" cy="36" r="30" id="adoptRing" style="stroke:${T.color}"/>
+          </svg>
+          <div class="ring-label">
+            <div class="ring-pct" id="adoptPct" style="color:${T.color}">0%</div>
+            <div class="ring-sub">adopción AI</div>
+          </div>
+        </div>
+        <div>
+          <div class="score-info-title">${adoptLabel}</div>
+          <div class="score-info-desc">Setup, comprensión, soluciones y automatizaciones.</div>
+        </div>
+      </div>
+      <div class="score-card">
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle class="ring-bg" cx="36" cy="36" r="30"/>
+            <circle class="ring-val" cx="36" cy="36" r="30" id="envRing" style="stroke:#059669"/>
+          </svg>
+          <div class="ring-label">
+            <div class="ring-pct" id="envPct" style="color:#059669">0%</div>
+            <div class="ring-sub">ambiente</div>
+          </div>
+        </div>
+        <div>
+          <div class="score-info-title">${envMsg}</div>
+          <div class="score-info-desc">Docs, reuniones, procesos y hábitos AI-ready.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REGISTER CTA ── -->
+    <a class="register-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSciB6v68hGcchuT-1tCcw07Ese4tMcITrEklXLUh1ebwjjFFw/viewform?usp=publish-editor" target="_blank" rel="noopener">
+      <span>🎯</span>
+      <div class="register-text">
+        <span class="register-main">Registrarme a ${T.session}</span>
+        <span class="register-sub">Asegura tu lugar — el cupo es limitado</span>
+      </div>
+      <span class="register-arrow">→</span>
+    </a>
+
+    <!-- ── PREP SECTION (always visible) ── -->
+    <div class="prep-section">
+      <div class="prep-section-label">📋 Prepárate para la sesión</div>
+      <div class="prep-items">
+        ${T.prep.map(p => `
+          <div class="prep-item">
+            <span class="pi-icon">${p.icon}</span>
+            <div class="pi-text"><strong>${p.title}</strong><span>${p.detail}</span></div>
+          </div>`).join('')}
+        ${missingEnv.length > 0 ? `
+        <div class="prep-item prep-item-env">
+          <span class="pi-icon">🌿</span>
+          <div class="pi-text">
+            <strong>Revisita tus hábitos de trabajo</strong>
+            <span>Procura preparar tu documentación antes de la sesión — descripciones de proyecto, workflows y cualquier contexto que tu equipo necesite para entender en qué estás trabajando.</span>
+          </div>
+        </div>` : `
+        <div class="prep-item prep-item-env">
+          <span class="pi-icon">✅</span>
+          <div class="pi-text"><strong>Tu ambiente está listo</strong><span>Tienes los hábitos que hacen que AI funcione mejor.</span></div>
+        </div>`}
+      </div>
+    </div>
+
+    <!-- ── ACTIONS ── -->
+    <div class="result-actions">
+      <button class="action-btn-result btn-secondary-result" onclick="retakeQuiz()">
+        🔄 Repetir quiz
+      </button>
+    </div>
+  `;
+
+  document.getElementById('results').innerHTML = html;
+
+  // Staggered entrance for result sections
+  const staggerEls = document.querySelectorAll('#results .result-hero, #results .track-card, #results .scores-row, #results .register-btn, #results .prep-section, #results .result-actions');
+  staggerEls.forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.animation = 'none';
+    setTimeout(() => {
+      el.style.animation = `resultCardIn .45s cubic-bezier(.25,.46,.45,.94) ${i * 90}ms both`;
+    }, 20);
+  });
+
+  // Ring animations
+  const circ = 188;
+  setTimeout(() => {
+    const adoptRing = document.getElementById('adoptRing');
+    const envRing   = document.getElementById('envRing');
+    if (adoptRing) { adoptRing.style.strokeDashoffset = circ - (adoptionPct / 100) * circ; adoptRing.style.animation = 'ringGlow 2s ease-in-out 1.2s 2'; }
+    if (envRing)   { envRing.style.strokeDashoffset   = circ - (envPct / 100) * circ; }
+    animateCount('adoptPct', adoptionPct, '%');
+    animateCount('envPct', envPct, '%');
+  }, 250);
+
+  // Confetti — always, scaled by score
+  const confettiCount = adoptionPct >= 70 ? 90 : adoptionPct >= 40 ? 55 : 30;
+  setTimeout(() => launchConfetti(confettiCount), 600);
+}
+
+
+function animateCount(elId, target, suffix) {
+  let count = 0;
+  const step = Math.ceil(target / 40) || 1;
+  const iv = setInterval(() => {
+    count = Math.min(count + step, target);
+    const el = document.getElementById(elId);
+    if (el) el.textContent = count + suffix;
+    if (count >= target) clearInterval(iv);
+  }, 30);
+}
+
+function copyResult(adoptPct, envPct, code, name, emoji) {
+  const text = `${emoji} Soy ${code} — ${name} en AI Readiness · Nubank MX\n\n📊 Adopción de AI: ${adoptPct}%\n🌿 Preparación del ambiente: ${envPct}%\n\n¿Cuál es tu track? → [link]`;
+  navigator.clipboard.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+  });
+  const btn = document.getElementById('copyBtn');
+  if (btn) {
+    btn.textContent = '✅ ¡Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar resultado', 2000);
+  }
+}
+
+function retakeQuiz() {
+  answers = {}; currentQ = 0; direction = 'forward';
+  showScreen('quiz-screen', 'slide-in-left');
+  renderQuestion(0);
+}
+
+function launchConfetti(count = 60) {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  const colors = ['#820AD1','#9333EA','#E9D5FF','#C084FC','#6B21A8','#A855F7'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'c-piece';
+    const isCheck = Math.random() > 0.6;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size  = 7 + Math.random() * 10;
+    if (isCheck) {
+      p.textContent = '✓';
+      p.style.cssText = `left:${Math.random()*100}%;color:${color};font-size:${size+8}px;font-weight:900;background:transparent;width:auto;height:auto;border-radius:0;animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*1.2}s;`;
+    } else {
+      p.style.cssText = `left:${Math.random()*100}%;background:${color};width:${size}px;height:${size}px;border-radius:${Math.random()>.4?'50%':'3px'};opacity:${.7+Math.random()*.3};animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*1.2}s;`;
+    }
+    wrap.appendChild(p);
+  }
+  setTimeout(() => wrap.innerHTML = '', 5000);
+}
+</script>
+</body>
+</html>
